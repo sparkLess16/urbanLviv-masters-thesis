@@ -1,5 +1,3 @@
-// Prompt for the LLM judge: are two citizen reports about the SAME problem?
-// pairs: [{ id, a: { title, description }, b: { title, description } }]
 export const buildJudgePrompt = (
   pairs,
 ) => `You help a city administration decide whether two citizen reports describe the SAME real-world problem at the same place, so that they can be grouped together.
@@ -18,6 +16,5 @@ ${pairs
   )
   .join("\n\n")}`;
 
-// Key of a pair in the judge table: dataset ids in alphabetical order.
 export const pairKey = (idA, idB) =>
   idA < idB ? `${idA}|${idB}` : `${idB}|${idA}`;

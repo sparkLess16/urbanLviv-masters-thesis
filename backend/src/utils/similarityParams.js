@@ -9,8 +9,6 @@ const parseNumber = (raw, fallback, { min, max, name }) => {
   return { value };
 };
 
-// Reads strategy, alpha, radius and limit from a query string.
-// Returns { params } or { error } with a user-facing message.
 export const parseSimilarityParams = (query) => {
   const strategy = query.strategy ?? "vector";
   if (!Object.hasOwn(STRATEGIES, strategy)) {

@@ -16,7 +16,6 @@ const loadFeatures = () => {
   return cachedFeatures;
 };
 
-// District borders for the map: GeoJSON features with the district id only.
 export const getDistrictBorders = () =>
   loadFeatures().map(({ type, properties, geometry }) => ({
     type,
@@ -24,7 +23,6 @@ export const getDistrictBorders = () =>
     geometry,
   }));
 
-// Ray casting on one linear ring of [lng, lat] pairs.
 const isInRing = (lng, lat, ring) => {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -40,7 +38,6 @@ const isInRing = (lng, lat, ring) => {
   return inside;
 };
 
-// A polygon is an outer ring followed by holes.
 const isInPolygon = (lng, lat, [outer, ...holes]) =>
   isInRing(lng, lat, outer) && !holes.some((hole) => isInRing(lng, lat, hole));
 
@@ -49,8 +46,6 @@ const isInGeometry = (lng, lat, { type, coordinates }) =>
     ? isInPolygon(lng, lat, coordinates)
     : coordinates.some((polygon) => isInPolygon(lng, lat, polygon));
 
-// Returns the district_id whose polygon contains the point, or null.
-// `features` is injectable for tests.
 export const findDistrictId = (lat, lng, features = loadFeatures()) =>
   features.find((feature) => isInGeometry(lng, lat, feature.geometry))
     ?.properties.district_id ?? null;

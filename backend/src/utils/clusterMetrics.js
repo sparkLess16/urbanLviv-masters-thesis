@@ -1,9 +1,5 @@
-// Agreement between predicted clusters and ground-truth groups. Both inputs are
-// arrays of labels of the same length (index i is the same report).
-
 const choose2 = (n) => (n * (n - 1)) / 2;
 
-// Contingency table: counts[predicted][truth], plus the row and column totals.
 const contingency = (predicted, truth) => {
   const table = new Map();
   const rows = new Map();
@@ -19,7 +15,6 @@ const contingency = (predicted, truth) => {
   return { table, rows, cols, n: predicted.length };
 };
 
-// Share of reports that belong to the majority truth group of their cluster.
 export const purity = (predicted, truth) => {
   const { table, n } = contingency(predicted, truth);
   let sum = 0;
@@ -27,7 +22,6 @@ export const purity = (predicted, truth) => {
   return sum / n;
 };
 
-// Adjusted Rand Index: 1 = identical partitions, about 0 = random.
 export const adjustedRandIndex = (predicted, truth) => {
   const { table, rows, cols, n } = contingency(predicted, truth);
   let sumCells = 0;
@@ -42,7 +36,6 @@ export const adjustedRandIndex = (predicted, truth) => {
   return (sumCells - expected) / (maximum - expected);
 };
 
-// Normalized Mutual Information (arithmetic mean normalization).
 export const normalizedMutualInformation = (predicted, truth) => {
   const { table, rows, cols, n } = contingency(predicted, truth);
   const entropy = (totals) =>

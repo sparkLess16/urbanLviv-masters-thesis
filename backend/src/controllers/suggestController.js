@@ -1,8 +1,6 @@
 import { buildGeoPoint, geoToLatLng } from "../utils/geo.js";
 import { suggestSimilar } from "../services/suggestService.js";
 
-// POST /api/reports/suggest { title, description, lat, lng }
-// POST rather than GET: the text can be long and must not end up in URLs/logs.
 export const suggestReports = async (req, res) => {
   try {
     const { title, description, lat, lng } = req.body ?? {};

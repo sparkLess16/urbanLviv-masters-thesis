@@ -60,7 +60,6 @@ export const createReport = async (req, res) => {
       }
     }
 
-    // Null when Gemini is down: the report is still saved, backfill adds the vector.
     const embeddingFields = await embedReport({ title, description });
 
     const report = await Report.create({
@@ -423,7 +422,6 @@ export const updateReport = async (req, res) => {
       lng,
     } = req.body;
 
-    // Coordinates are optional on update; if sent, they must be valid.
     if (lat !== undefined || lng !== undefined) {
       const { geo, error: geoError } = buildGeoPoint(lat, lng);
       if (geoError) {
@@ -432,8 +430,6 @@ export const updateReport = async (req, res) => {
       report.geo = geo;
     }
 
-    // An admin who is not the author may only correct the coordinates;
-    // other fields and the AI analysis stay untouched.
     if (!isOwner) {
       report.modified_by = req.user._id;
       const geoChanged = report.isModified("geo");
@@ -455,7 +451,6 @@ export const updateReport = async (req, res) => {
 
     if (textChanged) {
       const embeddingFields = await embedReport(report);
-      // On failure drop the stale vector so backfill recomputes it.
       Object.assign(
         report,
         embeddingFields ?? { embedding: undefined, embedding_model: undefined },
@@ -470,7 +465,6 @@ export const updateReport = async (req, res) => {
 
     report.processing_status_id = "processing";
 
-    // A new type, place or meaning may move the report to another cluster.
     const needsReclustering =
       report.isModified("type_id") ||
       report.isModified("geo") ||

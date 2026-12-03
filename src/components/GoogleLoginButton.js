@@ -4,7 +4,6 @@ import "../styles/GoogleLogin.css";
 
 const clientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
-// Sends the Google ID token to our backend and stores our own JWT, like a normal login.
 const GoogleLoginButton = ({ onSuccess, onError }) => {
   if (!clientId) return null;
 

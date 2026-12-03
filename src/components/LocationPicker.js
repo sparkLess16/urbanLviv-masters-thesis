@@ -9,7 +9,6 @@ import { MIN_ZOOM, addOsmTiles, lvivMaxBounds } from "../utils/leafletSetup";
 import { PIN_BLACK, PIN_BLUE, pinIcon } from "../utils/mapPins";
 import "../styles/LocationPicker.css";
 
-// Webpack (CRA) cannot resolve Leaflet's default marker icon paths.
 const markerImage = L.icon({
   iconUrl: markerIcon,
   iconRetinaUrl: markerIcon2x,
@@ -18,10 +17,6 @@ const markerImage = L.icon({
   iconAnchor: [12, 41],
 });
 
-// `compact` shortens the map and puts the hint on it; `overlay` is a control
-// shown in the map's top-right corner; `notice` is a warning from outside;
-// `extraPoints` (even an empty array) turns the pin black and shows the
-// supporters' points as small blue pins with a legend.
 const LocationPicker = ({
   value,
   onChange,
@@ -100,16 +95,13 @@ const LocationPicker = ({
       mapRef.current = null;
       markerRef.current = null;
     };
-    // The map is created once; later value changes are handled below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync marker when the value changes from outside (e.g. form reset).
   useEffect(() => {
     if (!mapRef.current) return;
     if (value) {
       placeMarker(value.lat, value.lng);
-      // The point may come from the "My location" button, off the visible area.
       if (!mapRef.current.getBounds().contains([value.lat, value.lng])) {
         mapRef.current.setView([value.lat, value.lng], 16);
       }
@@ -120,7 +112,6 @@ const LocationPicker = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value?.lat, value?.lng]);
 
-  // Supporters' points. The key keeps the effect from running on every render.
   const extraKey = (extraPoints ?? [])
     .map((point) => `${point.lat},${point.lng}`)
     .join("|");
@@ -147,7 +138,6 @@ const LocationPicker = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [extraKey, value?.lat, value?.lng]);
 
-  // The picker's own warning wins over the external notice, then the default.
   const message =
     hint || notice || "Click the map or drag the pin to mark the place";
 

@@ -5,9 +5,6 @@ import "../styles/Select.css";
 const LIST_MAX_HEIGHT = 240;
 const OPTION_HEIGHT = 40;
 
-// Styled replacement for <select>. The list is rendered in a portal so that
-// scrolling containers (the form body) never clip it.
-// options: [{ value, label }]; onChange receives the option's value.
 const Select = ({
   id,
   value,
@@ -43,7 +40,6 @@ const Select = ({
     triggerRef.current?.focus();
   };
 
-  // Place the list under the trigger, or above it when there is no room.
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
@@ -76,7 +72,6 @@ const Select = ({
         closeList();
       }
     };
-    // A scroll elsewhere would leave the list floating in the wrong place.
     const onScroll = (event) => {
       if (!listRef.current?.contains(event.target)) closeList();
     };

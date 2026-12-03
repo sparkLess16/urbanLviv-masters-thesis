@@ -15,7 +15,6 @@ import { resolveResponsibleService } from "../config/responsibleServices.js";
 import { getJudgeSettings } from "../config/clusterJudge.js";
 import { judgeSamePairs } from "./clusterJudgeService.js";
 
-// Cancelled reports never belong to a cluster.
 const toMember = (report) => ({
   id: report._id,
   point: geoToLatLng(report.geo),
@@ -36,7 +35,6 @@ const loadMembers = async (ids) => {
   return reports.map(toMember);
 };
 
-// Cluster fields derived from its members. Pure function.
 export const buildClusterFields = (members) => {
   const { point, embedding } = computeCentroid(members);
   return {
@@ -50,16 +48,12 @@ export const buildClusterFields = (members) => {
   };
 };
 
-// Service field for a cluster, empty when an admin set it by hand.
 export const serviceFields = (cluster) =>
   cluster.responsible_service_manual
     ? {}
     : { responsible_service: resolveResponsibleService(cluster) };
 
-// Rebuilds a cluster from its current members; removes it when none are left.
 export const recomputeCluster = async (clusterId) => {
-  // type_id and the manual flag are needed to resolve the responsible service;
-  // without them every recompute reset it to the fallback.
   const cluster = await ReportCluster.findById(clusterId).select(
     "report_ids type_id responsible_service_manual",
   );
@@ -109,11 +103,6 @@ const findCandidates = ({ type_id, point, radiusM }) =>
     .select("+centroid_embedding")
     .limit(20);
 
-// Asks the judge about borderline cases: for each candidate cluster whose
-// closest member is in the grey zone, the new report is compared with its
-// closest members, all in one request. Returns a function for pickCluster, or
-// undefined when there is nothing to ask, the judge is off, or it fails (the
-// score formula then decides, as without the judge).
 const buildJudge = async (member, options, settings = getJudgeSettings()) => {
   if (!settings.enabled) return undefined;
 
@@ -146,13 +135,6 @@ const buildJudge = async (member, options, settings = getJudgeSettings()) => {
   }
 };
 
-// Puts a report into the best matching cluster or opens a new one. A report is
-// first detached from its old cluster, so the same call also handles a changed
-// type or location. Returns the cluster, or null when the report cannot be
-// clustered yet (no coordinates, no vector, or cancelled).
-//
-// Known limit: two reports saved at the same moment can each open a cluster
-// instead of sharing one; a later reassignment or the backfill merges them.
 export const assignToCluster = async (reportId, params = {}) => {
   const { alpha, radiusM, tau } = { ...CLUSTER_DEFAULTS, ...params };
 
@@ -215,8 +197,6 @@ export const assignToCluster = async (reportId, params = {}) => {
   return created;
 };
 
-// Call after a status change: a cancelled report leaves its cluster, any other
-// change only refreshes the cluster status.
 export const syncClusterStatus = async (report) => {
   if (!report.cluster_id) return;
   if (report.status_id === "cancelled") {
@@ -226,7 +206,6 @@ export const syncClusterStatus = async (report) => {
   }
 };
 
-// Background wrappers: a clustering failure must never break the request.
 export const clusterReportSafely = async (reportId) => {
   try {
     await assignToCluster(reportId);

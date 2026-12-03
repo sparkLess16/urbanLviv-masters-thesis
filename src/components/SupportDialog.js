@@ -8,8 +8,6 @@ import "../styles/Support.css";
 
 const MAX_COMMENT_LENGTH = 500;
 
-// The place the person saw the problem: the point marked in the report form
-// when it is close to the report, otherwise the report's own point.
 const initialPoint = (item, formPoint) => {
   if (!item.point) return null;
   if (
@@ -21,10 +19,6 @@ const initialPoint = (item, formPoint) => {
   return item.point;
 };
 
-// Two modes:
-//   "create": "Support this report?" with an optional comment and point;
-//   "edit":   change the comment or the marked point of one's own support,
-//             or stop supporting (onStop asks for confirmation).
 const SupportDialog = ({
   item,
   typeName,
@@ -83,7 +77,6 @@ const SupportDialog = ({
     }
   };
 
-  // In the body: a sticky parent would put the dialog below the page header.
   return createPortal(
     <div className="sup-overlay">
       <div

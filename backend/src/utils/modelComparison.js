@@ -2,13 +2,8 @@ import { rankCandidates } from "../services/similarityService.js";
 import { distanceMeters, dotProduct } from "./geoMath.js";
 import { geoToLatLng } from "./geo.js";
 
-// Pure helpers for comparing embedding models on the labelled set, in memory.
-// item: { id, group, split, geo, vector } (vector must be normalized).
-
 const clampCosine = (a, b) => Math.min(1, Math.max(0, dotProduct(a, b)));
 
-// Precision@k for every query in `queries`; candidates are all other items
-// within radiusM of the query (the same set geo-first search looks at).
 export const precisionAtK = (
   queries,
   items,
@@ -41,8 +36,6 @@ export const precisionAtK = (
 const mean = (values) =>
   values.length ? values.reduce((a, b) => a + b, 0) / values.length : NaN;
 
-// Average cosine of same-group pairs vs different-group pairs (within radiusM)
-// and the gap between them: the larger, the easier to separate by a threshold.
 export const semanticGap = (items, radiusM = 500) => {
   const same = [];
   const different = [];
@@ -64,7 +57,6 @@ export const semanticGap = (items, radiusM = 500) => {
   };
 };
 
-// Labelled pairs within radiusM whose both members belong to `split`.
 export const buildPairs = (items, split, radiusM = 500) => {
   const pairs = [];
   const pool = items.filter((item) => item.split === split);
@@ -101,7 +93,6 @@ export const f1At = (pairs, threshold) => {
   return { precision, recall, f1 };
 };
 
-// Threshold (step 0.005 over 0.5..1) with the best F1 on the given pairs.
 export const bestThreshold = (pairs) => {
   let best = { threshold: 0.5, f1: -1 };
   for (let t = 0.5; t <= 1.0001; t += 0.005) {

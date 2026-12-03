@@ -3,7 +3,6 @@ import connectDB from "./config/db.js";
 
 dotenv.config();
 
-// app is imported after dotenv so route modules see the env variables
 const { default: app } = await import("./app.js");
 
 connectDB();

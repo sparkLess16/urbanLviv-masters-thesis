@@ -1,19 +1,13 @@
-// Geocoding behind a provider interface. A provider is an object with
-//   reverse(lat, lng) -> Promise<string | null>          (short address)
-//   forward(query)    -> Promise<{ lat, lng } | null>    (point inside Lviv)
-// Switching to another geocoder (e.g. Google) means adding a new provider.
 import { LVIV_BOUNDS, isWithinLviv } from "../utils/geo.js";
 
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org";
 const USER_AGENT = "UrbanLviv-diploma-geocoder/1.0";
-// Nominatim usage policy: at most 1 request per second.
 const MIN_INTERVAL_MS = 1100;
 const REQUEST_TIMEOUT_MS = 8000;
 const CACHE_LIMIT = 500;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// "15 Zelena Street" from the Nominatim `address` block; null if no road found.
 export const formatNominatimAddress = (address = {}) => {
   const road =
     address.road || address.pedestrian || address.footway || address.square;
@@ -21,7 +15,6 @@ export const formatNominatimAddress = (address = {}) => {
   return address.house_number ? `${address.house_number} ${road}` : road;
 };
 
-// First search result as { lat, lng } if it lies inside Lviv, else null.
 export const parseNominatimSearch = (results) => {
   const first = Array.isArray(results) ? results[0] : null;
   if (!first) return null;
@@ -35,7 +28,6 @@ export const createNominatimProvider = ({
   fetchImpl = fetch,
   minIntervalMs = MIN_INTERVAL_MS,
 } = {}) => {
-  // Serializes upstream calls so the 1 req/s limit holds across users.
   let queue = Promise.resolve();
   let lastCallAt = 0;
 
@@ -77,7 +69,6 @@ export const createNominatimProvider = ({
         return formatNominatimAddress(body.address);
       }),
 
-    // Search is limited to the Lviv bounding box (viewbox + bounded).
     forward: (query) =>
       enqueue(async () => {
         const results = await getJson("search", {
@@ -99,7 +90,6 @@ export const createNominatimProvider = ({
   };
 };
 
-// Reverse cache key: coordinates rounded to 4 decimals (~11 m).
 const reverseKey = (lat, lng) => `${lat.toFixed(4)},${lng.toFixed(4)}`;
 const forwardKey = (query) => query.trim().toLowerCase().replace(/\s+/g, " ");
 
@@ -114,8 +104,6 @@ export const createGeocodingService = (
     cache.set(key, value);
   };
 
-  // Both methods return null instead of throwing when the provider fails:
-  // the caller still gets the district from the polygons.
   const reverseGeocode = async (lat, lng) => {
     const key = reverseKey(lat, lng);
     if (reverseCache.has(key)) return reverseCache.get(key);

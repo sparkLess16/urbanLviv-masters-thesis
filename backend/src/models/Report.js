@@ -25,8 +25,6 @@ const reportSchema = new mongoose.Schema(
       required: true,
     },
 
-    // GeoJSON Point, coordinates are [lng, lat]. Optional: legacy reports
-    // created before geo support have no value until geocoded by a script.
     geo: {
       type: {
         type: String,
@@ -114,7 +112,6 @@ const reportSchema = new mongoose.Schema(
       default: 0,
     },
 
-    // Set by the clustering service; null until the report is clustered.
     cluster_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "ReportCluster",
@@ -122,8 +119,6 @@ const reportSchema = new mongoose.Schema(
       index: true,
     },
 
-    // Normalized semantic vector. Hidden from queries and JSON output so the
-    // 768 numbers never reach API responses; load with .select("+embedding").
     embedding: {
       type: [Number],
       select: false,

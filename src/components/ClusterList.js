@@ -2,8 +2,6 @@ import { useEffect, useRef } from "react";
 import PinIcon from "./PinIcon";
 import { CLUSTER_STATUS_LABELS, reportsLabel } from "../utils/clusterLabels";
 
-// FR-05 list: the name of the problem, where, who handles it. Selecting a
-// cluster shows its reports on the map.
 const ClusterList = ({
   clusters,
   selectedId,

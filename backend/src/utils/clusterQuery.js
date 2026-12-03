@@ -1,16 +1,11 @@
 import { DISTRICT_IDS } from "./districts.js";
 
-// Status filter of the cluster list. "open" is the cluster status "active":
-// at least one report is new or in progress.
 const STATUS_FILTERS = {
   open: "active",
   resolved: "resolved",
   closed: "closed",
 };
 
-// Turns the query string of GET /api/clusters into a Mongo filter.
-// district_id: a known district or "all"; status: open (default), resolved,
-// closed or all. Returns { filter } or { error }.
 export const parseClusterQuery = ({ district_id, status = "open" } = {}) => {
   const filter = {};
 

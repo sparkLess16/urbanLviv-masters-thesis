@@ -1,7 +1,5 @@
 import { geoToLatLng } from "./geo.js";
 
-// Cluster as the list and the map need it: the name comes from the
-// representative report, the centroid is flattened to { lat, lng }.
 export const toClusterItem = (cluster, { title, inProgressCount = 0 }) => ({
   id: cluster._id,
   title: title ?? null,
@@ -17,7 +15,6 @@ export const toClusterItem = (cluster, { title, inProgressCount = 0 }) => ({
   },
 });
 
-// A member report on the map: only what the popup shows.
 export const toClusterReport = (report) => ({
   id: report._id,
   title: report.title,

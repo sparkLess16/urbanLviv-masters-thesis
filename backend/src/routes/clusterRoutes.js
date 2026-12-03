@@ -7,7 +7,6 @@ import {
 
 const router = express.Router();
 
-// Any signed-in user can view clusters (decision Q9).
 router.get("/", protect, getClusters);
 router.get("/:id", protect, getClusterById);
 

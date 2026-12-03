@@ -1,6 +1,5 @@
 import "../styles/LocationPicker.css";
 
-// Rendered inside the map (LocationPicker `overlay` prop).
 const MyLocationButton = ({ onClick, isLocating }) => (
   <button
     type="button"

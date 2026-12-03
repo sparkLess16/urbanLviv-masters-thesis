@@ -3,8 +3,6 @@ import { createPortal } from "react-dom";
 import { HintMeta } from "./HintCard";
 import "../styles/Support.css";
 
-// Shown on Submit when a very similar report is found nearby. The report is
-// not created yet: the person picks what happens next.
 const SubmitDuplicateDialog = ({
   item,
   typeName,
@@ -24,7 +22,6 @@ const SubmitDuplicateDialog = ({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [busy, onBack]);
 
-  // In the body: a sticky parent would put the dialog below the page header.
   return createPortal(
     <div className="sup-overlay">
       <div

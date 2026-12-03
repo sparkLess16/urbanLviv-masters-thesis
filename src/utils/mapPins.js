@@ -1,7 +1,5 @@
 import L from "leaflet";
 
-// Round-headed pin as an inline SVG icon: black for the original report, blue
-// for the people who support it. `scale` shrinks the pin (e.g. 0.8).
 export const pinIcon = (color, scale = 1) =>
   L.divIcon({
     className: "sup-pin",

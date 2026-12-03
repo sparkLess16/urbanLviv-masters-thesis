@@ -1,4 +1,3 @@
-// Small map pin used in district tags and chips.
 const PinIcon = () => (
   <svg
     width="12"

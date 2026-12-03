@@ -1,4 +1,3 @@
-// Approximate bounding box of Lviv; points outside are rejected.
 export const LVIV_BOUNDS = {
   minLat: 49.77,
   maxLat: 49.92,
@@ -12,8 +11,6 @@ export const isWithinLviv = (lat, lng) =>
   lng >= LVIV_BOUNDS.minLng &&
   lng <= LVIV_BOUNDS.maxLng;
 
-// Converts lat/lng from the request into a GeoJSON Point ([lng, lat] order).
-// Returns { geo } on success or { error } with a user-facing message.
 export const buildGeoPoint = (rawLat, rawLng) => {
   if (
     rawLat === undefined ||
@@ -44,7 +41,6 @@ export const buildGeoPoint = (rawLat, rawLng) => {
   return { geo: { type: "Point", coordinates: [lng, lat] } };
 };
 
-// Flattens a stored GeoJSON Point into { lat, lng } for API responses.
 export const geoToLatLng = (geo) => {
   const coordinates = geo?.coordinates;
   if (!Array.isArray(coordinates) || coordinates.length !== 2) return null;

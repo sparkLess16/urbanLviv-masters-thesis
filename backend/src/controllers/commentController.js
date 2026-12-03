@@ -15,7 +15,6 @@ export const getReportComments = async (req, res) => {
 
     const formattedComments = comments.map((comment) => {
       const user = comment.created_by;
-      // Only supports can carry a point seen by the supporter.
       const markedPoint = geoToLatLng(comment.geo);
 
       return {

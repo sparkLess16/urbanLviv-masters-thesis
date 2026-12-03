@@ -16,7 +16,6 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
-    // Only local accounts have a password; Google accounts sign in with a token.
     password: {
       type: String,
       required() {

@@ -192,8 +192,6 @@ const ReportForm = ({ onSubmitted }) => {
     }
   };
 
-  // The report is not created yet. If a very similar report is found nearby,
-  // the person decides first: support it or submit as a separate report.
   const submitReport = async () => {
     setError(null);
     if (!validate()) return;

@@ -4,7 +4,6 @@ import { findSimilarReports } from "../services/similarityService.js";
 import { geoToLatLng, isWithinLviv } from "../utils/geo.js";
 import { parseSimilarityParams } from "../utils/similarityParams.js";
 
-// GET /api/reports/:id/related?strategy=vector|geo&alpha=&radius=&limit=
 export const getRelatedReports = async (req, res) => {
   try {
     const { params, error } = parseSimilarityParams(req.query);
@@ -15,7 +14,6 @@ export const getRelatedReports = async (req, res) => {
       return res.status(404).json({ message: "Report not found" });
     }
 
-    // Reports saved while Gemini was down have no vector until backfill.
     if (!report.embedding?.length) {
       return res.json({ items: [], note: "Report has no embedding yet" });
     }
@@ -40,8 +38,6 @@ export const getRelatedReports = async (req, res) => {
   }
 };
 
-// GET /api/reports/search?q=text&lat=&lng=&strategy=&alpha=&radius=&limit=
-// Without lat/lng the ranking uses meaning only.
 export const searchReports = async (req, res) => {
   try {
     const text = String(req.query.q ?? "").trim();

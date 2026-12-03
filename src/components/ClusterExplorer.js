@@ -21,8 +21,6 @@ import "../styles/ClusterExplorer.css";
 const toNameMap = (items, clean = (name) => name) =>
   Object.fromEntries(items.map((item) => [item.id, clean(item.name)]));
 
-// FR-05 + FR-08: clusters of similar reports, filtered by district and status,
-// as a list and as numbered markers on the map.
 const ClusterExplorer = () => {
   const navigate = useNavigate();
   const [districtId, setDistrictId] = useState("all");
@@ -39,7 +37,6 @@ const ClusterExplorer = () => {
   const [viewDistrict, setViewDistrict] = useState(null);
   const detailRequest = useRef(0);
 
-  // Lookups: a failure only costs labels or borders, never the clusters.
   useEffect(() => {
     fetchDistricts()
       .then((items) => setDistrictNames(toNameMap(items, plainDistrictName)))
@@ -85,8 +82,6 @@ const ClusterExplorer = () => {
     const request = detailRequest.current + 1;
     detailRequest.current = request;
     setSelectedId(id);
-    // The previous detail stays on the map until the new one arrives, so the
-    // view flies from one cluster to the next instead of resetting first.
     setDetailError(null);
     fetchCluster(id)
       .then((data) => {

@@ -1,7 +1,5 @@
 const METERS_PER_DEGREE_LAT = 111320;
 
-// 32-bit string hash and a small seeded PRNG: the same seed always gives the
-// same offset, so reloading the dataset reproduces identical coordinates.
 export const hashString = (text) => {
   let hash = 2166136261;
   for (const char of text) {
@@ -19,7 +17,6 @@ export const mulberry32 = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-// Shifts a point by a random distance (minMeters..maxMeters) in a random direction.
 export const jitterPoint = (lat, lng, seed, minMeters = 5, maxMeters = 30) => {
   const random = mulberry32(hashString(seed));
   const distance = minMeters + random() * (maxMeters - minMeters);
