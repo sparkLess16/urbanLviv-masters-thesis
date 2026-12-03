@@ -9,7 +9,6 @@ import {
 
 const DUPLICATE_KEY_ERROR = 11000;
 
-// POST /api/reports/:id/support { comment?, lat?, lng?, via?, score? }
 export const supportReport = async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -54,7 +53,6 @@ export const supportReport = async (req, res) => {
       supported_by_me: true,
     });
   } catch (error) {
-    // Two simultaneous requests: the unique index rejects the second one.
     if (error.code === DUPLICATE_KEY_ERROR) {
       return res
         .status(409)
@@ -64,7 +62,6 @@ export const supportReport = async (req, res) => {
   }
 };
 
-// DELETE /api/reports/:id/support
 export const stopSupportingReport = async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -90,9 +87,6 @@ export const stopSupportingReport = async (req, res) => {
   }
 };
 
-// PUT /api/reports/:id/support { comment?, lat?, lng? }
-// Replaces the text and the marked point of the user's own support: without
-// lat/lng the point is removed. Where and how it was given stays as it was.
 export const updateSupport = async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {

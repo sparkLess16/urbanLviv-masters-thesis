@@ -32,6 +32,8 @@
     "backfill:cluster-titles": "node scripts/backfillClusterTitles.js",
     "eval:clustering": "node scripts/evalClustering.js",
     "eval:alpha": "node scripts/evalAlpha.js",
+    "eval:bootstrap": "node scripts/bootstrapPrecision.js",
+    "eval:category": "node scripts/evalCategory.js",
     "judge:pairs": "node scripts/judgePairs.js"
   },
   "keywords": [],

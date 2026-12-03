@@ -347,15 +347,6 @@ const AdminPanel = () => {
                     </td>
 
                     <td>{report.district_name || report.district_id || "-"}</td>
-                    {/* <td>
-                      <td className="processing-status-cell">
-                        {report.processing_status_id === "processed"
-                          ? "✅"
-                          : report.processing_status_id === "failed"
-                            ? "❌"
-                            : "⏳"}
-                      </td>
-                    </td> */}
                     <td>
                       {report.processing_status_id === "processed" ? (
                         "✅"

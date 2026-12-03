@@ -5,10 +5,13 @@ import {
   spatialScore,
 } from "./geoMath.js";
 
-// Starting values; tau is tuned on the evaluation set (npm run eval:clustering).
-export const CLUSTER_DEFAULTS = { alpha: 0.7, radiusM: 500, tau: 0.8 };
+export const CLUSTER_DEFAULTS = {
+  alpha: 0.7,
+  radiusM: 500,
+  tau: 0.8,
+  minSemantic: 0.83,
+};
 
-// A cluster stays open to new reports while at least one member is unresolved.
 const ACTIVE_STATUSES = ["new", "in_progress"];
 
 const normalize = (vector) => {
@@ -16,10 +19,6 @@ const normalize = (vector) => {
   return norm === 0 ? vector : vector.map((value) => value / norm);
 };
 
-// Centroid of members: mean position and mean vector. Members without
-// coordinates or without a vector are skipped for that part.
-// member: { point: { lat, lng } | null, embedding: number[] | null }
-// Returns { point, embedding } where embedding is a unit vector.
 export const computeCentroid = (members) => {
   const located = members.filter((member) => member.point);
   const embedded = members.filter((member) => member.embedding);
@@ -45,7 +44,6 @@ export const computeCentroid = (members) => {
   return { point, embedding };
 };
 
-// Same formula as similar-report search: alpha * semantic + (1 - alpha) * spatial.
 export const scoreAgainstCluster = (
   report,
   cluster,
@@ -59,31 +57,37 @@ export const scoreAgainstCluster = (
   return combineScores(semantic, spatialScore(distance, radiusM), alpha);
 };
 
-// True when every member lies within radiusM of the centroid. Joining is
-// refused when the moved centroid would break this, so the invariant holds.
+export const closestCosine = (member, cluster) =>
+  cluster.members.reduce(
+    (best, other) =>
+      other.embedding
+        ? Math.max(best, dotProduct(member.embedding, other.embedding))
+        : best,
+    0,
+  );
+
 export const fitsRadius = (members, centroidPoint, radiusM) =>
   members.every(
     (member) =>
       member.point && distanceMeters(member.point, centroidPoint) <= radiusM,
   );
 
-// Chooses the cluster a report should join, or null to open a new one. Shared
-// by the service and the evaluation script so both behave the same.
-// member: { point, embedding }; clusters: [{ point, embedding, members }] of the
-// right type. A cluster qualifies when its centroid is within radiusM, the
-// score reaches tau, and the moved centroid keeps all members within radiusM.
-// An optional params.judge(member, cluster) may return true or false for a
-// borderline case; that verdict then replaces the tau test for that cluster.
-// Returns { cluster, members, centroid } for the best qualifying cluster.
 export const pickCluster = (member, clusters, params = CLUSTER_DEFAULTS) => {
-  const { alpha, radiusM, tau, judge } = { ...CLUSTER_DEFAULTS, ...params };
+  const { alpha, radiusM, tau, judge, minSemantic } = {
+    ...CLUSTER_DEFAULTS,
+    ...params,
+  };
 
   const ranked = clusters
     .filter((cluster) => distanceMeters(member.point, cluster.point) <= radiusM)
+    .filter(
+      (cluster) =>
+        minSemantic === undefined ||
+        closestCosine(member, cluster) >= minSemantic,
+    )
     .map((cluster) => ({
       cluster,
       score: scoreAgainstCluster(member, cluster, { alpha, radiusM }),
-      // true/false when the judge decided this borderline case, else null.
       verdict: judge ? (judge(member, cluster) ?? null) : null,
     }))
     .filter((item) =>
@@ -101,8 +105,6 @@ export const pickCluster = (member, clusters, params = CLUSTER_DEFAULTS) => {
   return null;
 };
 
-// active while any report is unresolved; resolved when every report is closed
-// and at least one was resolved; closed when all were rejected.
 export const deriveClusterStatus = (statuses) => {
   if (statuses.some((status) => ACTIVE_STATUSES.includes(status))) {
     return "active";
@@ -110,8 +112,6 @@ export const deriveClusterStatus = (statuses) => {
   return statuses.includes("resolved") ? "resolved" : "closed";
 };
 
-// The member closest in meaning to the cluster centre; its title names the
-// cluster. Falls back to the first member when there are no vectors.
 export const pickRepresentative = (members, centroidEmbedding) => {
   if (!members.length) return null;
   if (!centroidEmbedding) return members[0].id;
@@ -129,7 +129,6 @@ export const pickRepresentative = (members, centroidEmbedding) => {
   return (best ?? members[0]).id;
 };
 
-// Most frequent value; the first one seen wins a tie.
 export const dominantValue = (values) => {
   const counts = new Map();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
@@ -140,9 +139,6 @@ export const dominantValue = (values) => {
   return best;
 };
 
-// Members of a candidate cluster that the judge should compare with a new
-// report. Empty when the closest member is outside the grey zone [low, high):
-// then the score decides. Otherwise the k closest members that are in the zone.
 export const judgePairsFor = (member, cluster, { low, high, k }) => {
   const nearest = cluster.members
     .filter((other) => other.embedding)
@@ -160,8 +156,6 @@ export const judgePairsFor = (member, cluster, { low, high, k }) => {
     .map((item) => item.other);
 };
 
-// One verdict from several judged pairs: "any" needs a single yes,
-// "majority" needs more yes than no. No answers means no opinion (null).
 export const combineVerdicts = (verdicts, vote) => {
   if (!verdicts.length) return null;
   const yes = verdicts.filter(Boolean).length;

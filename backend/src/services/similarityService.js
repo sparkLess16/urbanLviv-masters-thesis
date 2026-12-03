@@ -11,7 +11,6 @@ import { geoToLatLng } from "../utils/geo.js";
 
 export const VECTOR_INDEX_NAME = "reports_embedding_index";
 
-// alpha tuned with `npm run eval:alpha -- --split tune` (best on tune, Precision@5 0.991; test 0.978).
 export const DEFAULTS = { alpha: 0.8, radiusM: 500, limit: 5 };
 
 const DEFAULT_EXCLUDED_STATUSES = ["cancelled"];
@@ -31,11 +30,6 @@ const PUBLIC_FIELDS = {
 
 const round = (value, digits = 4) => Number(value.toFixed(digits));
 
-// Scores candidates and returns them best first. Pure function, no database.
-// candidate: { _id, title, type_id, district_id, status_id, geo, semantic }
-//   where semantic is a cosine similarity in 0..1.
-// point: { lat, lng } of the query, or null when the query has no location;
-//   then only the semantic part is used.
 export const rankCandidates = (
   candidates,
   { point = null, alpha, radiusM, limit, minScore = 0, minSemantic = 0 },
@@ -71,9 +65,6 @@ export const rankCandidates = (
 
 const toObjectId = (id) => (id ? new mongoose.Types.ObjectId(id) : null);
 
-// Strategy 1 (geo-first): take every report within radiusM of the point using
-// the 2dsphere index, then compare vectors in Node. Exact in space, but does
-// not use the vector index. Needs a query point.
 export const findGeoFirst = async ({
   embedding,
   point,
@@ -112,7 +103,6 @@ export const findGeoFirst = async ({
 
   const candidates = nearby.map((report) => ({
     ...report,
-    // Vectors are normalized, so the dot product is the cosine similarity.
     semantic: Math.min(1, Math.max(0, dotProduct(embedding, report.embedding))),
   }));
 
@@ -126,8 +116,6 @@ export const findGeoFirst = async ({
   });
 };
 
-// Free pre-check (no Gemini): is there any report within radiusM of the point?
-// Used to skip the paid embedding call when nothing could be similar.
 export const hasNearbyReports = async ({
   point,
   radiusM = DEFAULTS.radiusM,
@@ -147,9 +135,6 @@ export const hasNearbyReports = async ({
   return Boolean(await Report.exists(query));
 };
 
-// Strategy 2 (vector-first, required by NFR-04): take the closest reports by
-// meaning from Atlas Vector Search, then add the distance in Node. Risk: all
-// top semantic candidates may be far away.
 export const findVectorFirst = async ({
   embedding,
   point = null,

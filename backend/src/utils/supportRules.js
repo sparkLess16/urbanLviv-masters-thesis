@@ -10,7 +10,6 @@ const CLOSED_STATUSES = new Set(["resolved", "cancelled"]);
 const isBlank = (value) =>
   value === undefined || value === null || value === "";
 
-// Returns { status, message } when the user may not support the report.
 export const checkSupportAllowed = (report, userId) => {
   if (String(report.created_by) === String(userId)) {
     return { status: 403, message: "You cannot support your own report" };
@@ -21,9 +20,6 @@ export const checkSupportAllowed = (report, userId) => {
   return null;
 };
 
-// Validates the body of POST /reports/:id/support against the report.
-// Returns { value: { comment, geo, distance_m, via, score } } or
-// { error: { status, message } }. Pure: no database.
 export const parseSupportInput = (body = {}, report) => {
   const fail = (message) => ({ error: { status: 400, message } });
 
@@ -69,9 +65,6 @@ export const parseSupportInput = (body = {}, report) => {
   return { value: { comment, geo, distance_m, via, score } };
 };
 
-// Turns raw query results into a Map reportId -> { count, mine }.
-//   counts: [{ _id: reportId, count }]   (aggregate, kind "support")
-//   mineDocs: [{ report_id }]            (the user's own supports)
 export const buildSupportInfo = (reportIds, counts, mineDocs) => {
   const info = new Map(
     reportIds.map((id) => [String(id), { count: 0, mine: false }]),

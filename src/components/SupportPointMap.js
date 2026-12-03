@@ -7,8 +7,6 @@ import "../styles/Support.css";
 
 export const MAX_SUPPORT_DISTANCE_M = 1000;
 
-// Mini map of the support dialog: the report (black pin, fixed) and the place
-// where the person saw the problem (blue pin, draggable within 1 km).
 const SupportPointMap = ({ origin, value, onChange }) => {
   const containerRef = useRef(null);
   const onChangeRef = useRef(onChange);
@@ -28,9 +26,6 @@ const SupportPointMap = ({ origin, value, onChange }) => {
 
     const originLatLng = [origin.lat, origin.lng];
     const start = value ?? origin;
-    // Show both pins with some margin. The view must be set before layers that
-    // need it, and the bounds are computed without the map (circle.getBounds()
-    // would need one).
     map.fitBounds(
       L.latLng(originLatLng)
         .toBounds(400)
@@ -72,7 +67,6 @@ const SupportPointMap = ({ origin, value, onChange }) => {
     });
 
     return () => map.remove();
-    // The map is built once for the dialog's lifetime.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

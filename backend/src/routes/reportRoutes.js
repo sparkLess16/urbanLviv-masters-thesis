@@ -31,7 +31,6 @@ import {
 const router = express.Router();
 
 router.post("/", protect, upload.array("photos", 5), createReport);
-// Each call may cost a Gemini request: limit per user.
 router.post(
   "/suggest",
   protect,

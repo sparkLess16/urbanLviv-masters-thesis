@@ -12,8 +12,6 @@ import { REPORT_STATUS_LABELS, markerSize } from "../utils/clusterLabels";
 import { formatDate } from "../utils/formatDate";
 import "../styles/ClusterExplorer.css";
 
-// A white casing under a dark dashed line keeps the border readable on the
-// busy OpenStreetMap tiles without taking over the map.
 const BORDER_CASING = {
   color: "#fff",
   weight: 6,
@@ -32,7 +30,6 @@ const BORDER_LINE = {
 
 const toLatLng = (point) => [point.lat, point.lng];
 
-// Above this zoom the district labels are replaced by the "current district".
 const LABEL_ZOOM_MAX = 13;
 
 const clusterIcon = (cluster) => {
@@ -53,7 +50,6 @@ const dotIcon = (statusId) =>
     html: `<div class="cx-dot cx-dot--${statusId}"></div>`,
   });
 
-// The popup is built from DOM nodes, so report titles are never read as HTML.
 const reportPopup = (report, onOpen) => {
   const root = document.createElement("div");
   root.className = "cx-popup";
@@ -80,9 +76,6 @@ const reportPopup = (report, onOpen) => {
   return root;
 };
 
-// Cluster markers with the report count (FR-08). With `detail` the map zooms
-// to that cluster and shows its member reports as separate points.
-// `leftInset` keeps the cluster clear of the floating list on wide screens.
 const ClusterMap = ({
   clusters,
   detail,
@@ -123,7 +116,6 @@ const ClusterMap = ({
       minZoom: MIN_ZOOM,
       zoomControl: false,
     });
-    // On the right: the list covers the left side.
     L.control.zoom({ position: "topright" }).addTo(map);
     addOsmTiles(map);
     borderLayerRef.current = L.layerGroup().addTo(map);
@@ -131,8 +123,6 @@ const ClusterMap = ({
     detailLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
-    // Close up the district labels are off screen, so the name of the district
-    // under the map centre is reported instead (shown by the parent).
     const reportViewDistrict = () => {
       const features = bordersRef.current?.features;
       const close = map.getZoom() > LABEL_ZOOM_MAX;
@@ -149,7 +139,6 @@ const ClusterMap = ({
     };
   }, []);
 
-  // District borders, labelled only while the whole city is in view.
   useEffect(() => {
     const layer = borderLayerRef.current;
     layer.clearLayers();
@@ -171,7 +160,6 @@ const ClusterMap = ({
     reportRef.current?.();
   }, [borders, districtNames, detail]);
 
-  // One marker per cluster; the selected one is replaced by its reports.
   useEffect(() => {
     const layer = clusterLayerRef.current;
     layer.clearLayers();
@@ -187,7 +175,6 @@ const ClusterMap = ({
         .addTo(layer);
     });
 
-    // Back to the whole city: fly if a cluster was open, else just fit.
     const hadDetail = hadDetailRef.current;
     hadDetailRef.current = Boolean(detail);
     if (!detail && clusters.length) {
@@ -201,16 +188,12 @@ const ClusterMap = ({
     }
   }, [clusters, detail]);
 
-  // From the whole-city view the flight starts at the click, towards the
-  // cluster centre; the member reports refine it when they arrive.
   useEffect(() => {
     if (!focus || detailRef.current) return;
     mapRef.current.flyTo(toLatLng(focus.centroid), 16, { duration: 0.8 });
-    // Only a new selection should start a flight.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus?.id]);
 
-  // Member reports of the selected cluster, zoomed in on them.
   useEffect(() => {
     const layer = detailLayerRef.current;
     const map = mapRef.current;
@@ -257,7 +240,6 @@ const ClusterMap = ({
     } else {
       map.flyTo(points[0] ?? toLatLng(detail.centroid), 17, { duration: 0.9 });
     }
-    // fitPadding only reads the container width.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detail]);
 

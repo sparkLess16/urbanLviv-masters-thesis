@@ -8,9 +8,6 @@ const GEOLOCATION_ERRORS = {
   3: "Locating took too long. Try again or click on the map",
 };
 
-// One behaviour for every way of choosing a point (map click, marker drag,
-// "My location" button): save the point, then fill district and address.
-// A new point replaces the address text (if the geocoder found an address).
 export const useLocationAutofill = ({
   setCoordinates,
   setDistrictId,
@@ -24,14 +21,10 @@ export const useLocationAutofill = ({
 
   callbacksRef.current = { setCoordinates, setDistrictId, setAddress };
 
-  // Call from the location input's onChange: the next blur/Enter searches.
   const onLocationTyped = useCallback(() => {
     typedSinceSearchRef.current = true;
   }, []);
 
-  // Looks the typed address up and moves the point/district to it. Called on
-  // blur or Enter. The typed text itself is never changed; if nothing is
-  // found, point and district stay as they were.
   const searchAddress = useCallback(async (text) => {
     const query = text.trim();
     if (!typedSinceSearchRef.current || query.length < 3) return;
@@ -45,7 +38,6 @@ export const useLocationAutofill = ({
       const { data } = await api.get("/api/geo/forward", {
         params: { q: query },
       });
-      // A map click or a newer search has happened meanwhile: stale.
       if (requestId !== lastRequestRef.current) return;
 
       if (!data.found) {
@@ -72,7 +64,6 @@ export const useLocationAutofill = ({
       const { data } = await api.get("/api/geo/reverse", {
         params: { lat: point.lat, lng: point.lng },
       });
-      // A newer pick has started: this answer is stale.
       if (requestId !== lastRequestRef.current) return;
 
       if (data.district_id) setDistrictId(data.district_id);

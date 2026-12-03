@@ -5,9 +5,6 @@ import {
   getSupporterNotificationText,
 } from "../utils/notificationText.js";
 
-// Tells everyone who supports the report that its status changed. The author
-// (who has their own notification) and the person who made the change are left
-// out. Never throws: the status change itself must not fail because of this.
 export const notifySupporters = async (report, newStatus, exceptUserId) => {
   try {
     const content = getSupporterNotificationText(newStatus, report.title);

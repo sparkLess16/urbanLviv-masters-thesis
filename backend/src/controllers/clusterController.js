@@ -6,13 +6,9 @@ import { toClusterItem, toClusterReport } from "../utils/clusterView.js";
 
 const MAX_CLUSTERS = 200;
 
-// The report that names a cluster: the representative one, or the first member
-// for clusters built before representatives were stored.
 const namingReportId = (cluster) =>
   cluster.representative_report_id ?? cluster.report_ids[0];
 
-// Titles of the naming reports and the number of reports in progress, each in
-// one query for the whole page of clusters.
 const loadListExtras = async (clusters) => {
   const representativeIds = clusters.map(namingReportId).filter(Boolean);
   const titles = new Map(
@@ -38,7 +34,6 @@ const loadListExtras = async (clusters) => {
   return { titles, progress };
 };
 
-// GET /api/clusters?district_id=&status=open|resolved|closed|all
 export const getClusters = async (req, res) => {
   try {
     const { filter, error } = parseClusterQuery(req.query);
@@ -62,7 +57,6 @@ export const getClusters = async (req, res) => {
   }
 };
 
-// GET /api/clusters/:id: the cluster with its member reports.
 export const getClusterById = async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {

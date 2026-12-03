@@ -5,8 +5,6 @@ export const EMBEDDING_MODEL =
 export const EMBEDDING_DIMENSIONS =
   Number(process.env.EMBEDDING_DIMENSIONS) || 768;
 
-// "document" for stored reports and duplicate hints (report vs report), "query"
-// for free-text search.
 const TASK_TYPES = {
   document: "RETRIEVAL_DOCUMENT",
   query: "RETRIEVAL_QUERY",
@@ -24,8 +22,6 @@ const getDefaultClient = () => {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Location and type are left out on purpose: the spatial part of the
-// similarity score already covers where, and type may be chosen wrongly.
 export const buildEmbeddingText = ({ title, description }) =>
   `${title}. ${description}`;
 
@@ -37,8 +33,6 @@ export const normalizeVector = (values) => {
 
 const isRetryable = (error) => RETRYABLE_STATUSES.has(error?.status);
 
-// Embeds several texts in one request. Options allow injecting a fake client
-// and delay function in tests.
 export const embedTexts = async (
   texts,
   role = "document",
@@ -86,8 +80,6 @@ export const embedText = async (text, role = "document", options) => {
   return vector;
 };
 
-// Returns { embedding, embedding_model } for a report, or null when Gemini
-// fails. A report must still be saved without a vector; backfill adds it later.
 export const embedReport = async (report, options) => {
   try {
     const embedding = await embedText(

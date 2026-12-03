@@ -1,6 +1,5 @@
 import api from "./api";
 
-// status: open | resolved | closed | all; district_id: an id or "all"
 export const fetchClusters = ({ district_id = "all", status = "open" } = {}) =>
   api
     .get("/api/clusters", { params: { district_id, status } })

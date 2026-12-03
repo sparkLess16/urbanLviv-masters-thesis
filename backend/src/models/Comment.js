@@ -1,8 +1,5 @@
 import mongoose from "mongoose";
 
-// A comment is either plain text (kind "comment", the default) or a person's
-// support for the report (kind "support"). A support may carry no text, a point
-// where the person saw the problem, and where the support was given.
 const commentSchema = new mongoose.Schema(
   {
     report_id: {
@@ -22,7 +19,6 @@ const commentSchema = new mongoose.Schema(
       },
       trim: true,
     },
-    // Only for kind "support".
     geo: {
       type: { type: String, enum: ["Point"] },
       coordinates: { type: [Number] },
@@ -43,13 +39,10 @@ const commentSchema = new mongoose.Schema(
       createdAt: "created_dt",
       updatedAt: "modified_dt",
     },
-    // Indexes are created explicitly with `npm run index:comments`, not on
-    // every server start.
     autoIndex: false,
   },
 );
 
-// One support per person per report. Partial: ordinary comments are not limited.
 commentSchema.index(
   { report_id: 1, created_by: 1 },
   { unique: true, partialFilterExpression: { kind: "support" } },

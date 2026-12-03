@@ -86,9 +86,8 @@ export const updateReportStatus = async (req, res) => {
       is_read: false,
     });
 
-    // People who support the report hear about a real change of status too.
     if (previousStatus !== status_id) {
-      await notifySupporters(report, status_id, req.user._id);
+      await notifySupporters(report, status_id);
     }
 
     if (
@@ -136,8 +135,6 @@ export const updateReportPriority = async (req, res) => {
 
 const MAX_SERVICE_LENGTH = 150;
 
-// Body { responsible_service: "text" } sets the service by hand;
-// { responsible_service: null } returns it to the automatic value.
 export const updateClusterService = async (req, res) => {
   try {
     const { responsible_service: value } = req.body;

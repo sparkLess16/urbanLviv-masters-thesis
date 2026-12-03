@@ -9,7 +9,6 @@ import { stopSupportingReport } from "../services/supportApi";
 import { formatDate } from "../utils/formatDate";
 import { stripLeadingEmoji } from "../utils/text";
 
-// showStopSupporting: the "Supported" tab shows a button to stop supporting.
 const Report = ({ data, showStopSupporting = false, onSupportChange }) => {
   const navigate = useNavigate();
   const {
@@ -142,7 +141,6 @@ const Report = ({ data, showStopSupporting = false, onSupportChange }) => {
     }
   };
 
-  // Newest comment first; two are shown until "See more".
   const newestFirst = [...comments].sort(
     (a, b) => new Date(b.created_dt) - new Date(a.created_dt),
   );

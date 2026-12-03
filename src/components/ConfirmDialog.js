@@ -11,7 +11,6 @@ const ICONS = {
   ),
 };
 
-// `icon` is optional: "success" or "warning" puts a round icon above the title.
 const ConfirmDialog = ({ message, buttons = [], icon }) => {
   return (
     <div className="confirm-overlay">

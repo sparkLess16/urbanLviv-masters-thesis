@@ -1,10 +1,3 @@
-// Responsible city service per report type (FR-04). Names come from open
-// sources (news, Wikipedia, the city open-data portal), the official site was
-// not reachable; correct them here if the city renames a service.
-//
-// `default` is used everywhere; `byDistrict` holds optional exceptions keyed
-// by district_id (empty for now). `name` is stored on the cluster, `name_uk`
-// is kept for a Ukrainian interface.
 const HOUSING_DEPARTMENT = {
   name: "Department of Housing and Infrastructure, Lviv City Council",
   name_uk:
@@ -41,7 +34,6 @@ export const RESPONSIBLE_SERVICES = {
 
 export const FALLBACK_SERVICE = RESPONSIBLE_SERVICES.other.default;
 
-// Service of a cluster: dominant type, district exception first. Never empty.
 export const resolveResponsibleServiceInfo = (cluster) => {
   const entry = RESPONSIBLE_SERVICES[cluster?.type_id];
   if (!entry) return FALLBACK_SERVICE;

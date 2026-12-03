@@ -1,5 +1,3 @@
-// Minimal in-memory limiter (per user, falling back to IP): at most `max`
-// requests per `windowMs`. Enough for a single-process deployment.
 export const rateLimit = ({ windowMs, max }) => {
   const hits = new Map();
 

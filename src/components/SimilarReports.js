@@ -22,7 +22,6 @@ const SimilarReports = ({ reportId }) => {
 
     Promise.all([
       fetchRelatedReports(reportId),
-      // Same names and colors as the status pills elsewhere in the app.
       api.get('/api/reports/statuses').then((res) => res.data),
     ])
       .then(([related, statusList]) => {

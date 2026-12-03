@@ -9,7 +9,6 @@ import {
 
 const router = express.Router();
 
-// One limiter for both routes: they share the upstream Nominatim quota.
 const geoLimiter = rateLimit({ windowMs: 60_000, max: 30 });
 
 router.get("/reverse", protect, geoLimiter, reverseGeocode);

@@ -13,7 +13,6 @@ const iconProps = {
   "aria-hidden": true,
 };
 
-// "Roads · 21.10.2026 · 30 m from your point" with icons.
 export const HintMeta = ({ typeName, distance, createdAt }) => (
   <div className="sup-meta">
     {typeName && (
@@ -46,8 +45,6 @@ export const HintMeta = ({ typeName, distance, createdAt }) => (
   </div>
 );
 
-// One similar report. The report page opens in a new tab so that the form and
-// everything typed in it stay as they are.
 const HintCard = ({ item, typeName, supported, onSupport }) => (
   <div className="sup-card">
     <div className="sup-card-head">

@@ -17,7 +17,6 @@ const PRIORITY_IDS = Report.schema.path("priority_id").enumValues;
 const isFilledString = (value) =>
   typeof value === "string" && value.trim().length > 0;
 
-// Returns a list of human-readable problems; empty list means the set is valid.
 export const validateEvalSet = ({ groups, reports }) => {
   const errors = [];
   const groupIds = new Set();

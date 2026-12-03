@@ -170,8 +170,6 @@ const ReportView = () => {
   );
   const formattedDate = new Date(created_dt).toLocaleDateString();
 
-  // Support: the counter and "do I support it" come with the report; after a
-  // change the report data is updated, which also reloads the comments.
   const supporterPoints = comments
     .filter((comment) => comment.kind === "support" && comment.marked_point)
     .map((comment) => comment.marked_point);

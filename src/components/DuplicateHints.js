@@ -1,8 +1,6 @@
 import HintCard from "./HintCard";
 import "../styles/Support.css";
 
-// "Similar reports nearby" under the description. Shown only when there is
-// something to show: the form is never blocked or cluttered by an empty state.
 const DuplicateHints = ({ items, typeNameOf, supportedIds, onSupport }) => {
   if (items.length === 0) return null;
 

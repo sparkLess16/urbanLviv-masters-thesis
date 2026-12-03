@@ -1,5 +1,3 @@
-// Text of the notification that people who support a report get when its
-// status changes. Statuses without a meaning for them ("new") give no text.
 export const getSupporterNotificationText = (status, title) => {
   switch (status) {
     case "in_progress":

@@ -1,4 +1,3 @@
-// "2026-10-21T10:00:00Z" -> "21.10.2026"
 export const formatDate = (value) => {
   if (!value) return "";
   const date = new Date(value);

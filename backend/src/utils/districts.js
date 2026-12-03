@@ -1,4 +1,3 @@
-// Single source of truth for Lviv districts.
 export const DISTRICTS = [
   { id: "halytskyi", name: "🏛 Halytskyi", ukName: "Галицький" },
   { id: "frankivskyi", name: "🌳 Frankivskyi", ukName: "Франківський" },

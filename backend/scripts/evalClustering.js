@@ -242,7 +242,10 @@ const run = async () => {
     const only = process.argv.includes("--only")
       ? process.argv[process.argv.indexOf("--only") + 1]
       : "tune";
-    const part = reports.filter((r) => splitOf.get(groupOf.get(r.id)) === only);
+    const part =
+      only === "all"
+        ? reports
+        : reports.filter((r) => splitOf.get(groupOf.get(r.id)) === only);
     const datasetOf = new Map(
       labels.map((l) => [String(l.report_id), l.dataset_id]),
     );
@@ -268,6 +271,7 @@ const run = async () => {
       alpha: arg("alpha", CLUSTER_DEFAULTS.alpha),
       radiusM,
       tau: arg("tau", CLUSTER_DEFAULTS.tau),
+      minSemantic: arg("min-sem", CLUSTER_DEFAULTS.minSemantic),
     };
     console.log(
       `${only} groups (${part.length} reports), grey zone ${low}-${high}, alpha ${params.alpha}, tau ${params.tau}\n${HEADER}`,
@@ -280,6 +284,27 @@ const run = async () => {
       const found = new Set(cluster.members.map((m) => groupOf.get(m.id)));
       if (found.size < 2) continue;
       console.log(`Still mixed with the judge: ${[...found].join(" + ")}`);
+    }
+    // Ground-truth groups spread over several clusters, with their titles.
+    const spread = new Map();
+    for (const cluster of clusters) {
+      for (const group of new Set(
+        cluster.members.map((m) => groupOf.get(m.id)),
+      )) {
+        spread.set(group, [
+          ...(spread.get(group) ?? []),
+          cluster.members
+            .filter((m) => groupOf.get(m.id) === group)
+            .map((m) => m.title),
+        ]);
+      }
+    }
+    for (const [group, parts] of spread) {
+      if (parts.length < 2) continue;
+      console.log(`Split by the judge run: ${group}`);
+      parts.forEach((titles, i) =>
+        console.log(`  part ${i + 1}: ${titles.join(" | ")}`),
+      );
     }
     return;
   }
@@ -355,6 +380,7 @@ ${HEADER}`);
     alpha: arg("alpha", CLUSTER_DEFAULTS.alpha),
     radiusM,
     tau: arg("tau", CLUSTER_DEFAULTS.tau),
+    minSemantic: arg("min-sem", CLUSTER_DEFAULTS.minSemantic),
   };
   console.log(
     `alpha ${params.alpha}, tau ${params.tau}, radius ${radiusM} m\n${HEADER}`,

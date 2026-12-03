@@ -6,12 +6,6 @@ import {
   spatialScore,
 } from "./geoMath.js";
 
-// Everything here is pure: no database, no Gemini. The script
-// scripts/evalDuplicates.js loads the reports and calls these functions.
-
-// Similarity of two reports: the same formula as the search, plus an optional
-// bonus when both have the same type. Score and distance of the pair.
-// report: { embedding, geo, type_id }
 export const scorePair = (a, b, { alpha, radiusM, typeBonus = 0 }) => {
   const semantic = Math.min(
     1,
@@ -25,8 +19,6 @@ export const scorePair = (a, b, { alpha, radiusM, typeBonus = 0 }) => {
   return { score: Math.min(1, base + bonus), distance };
 };
 
-// Every unordered pair of reports with its score, distance and ground truth.
-// groupOf: Map(String(reportId) -> group id). Positive = same group.
 export const buildPairs = (reports, groupOf, options) => {
   const pairs = [];
   for (let i = 0; i < reports.length; i += 1) {
@@ -44,12 +36,9 @@ export const buildPairs = (reports, groupOf, options) => {
   return pairs;
 };
 
-// A pair is flagged when its score reaches the threshold and the two reports
-// are within the radius (a similar text far away is another problem).
 const isFlagged = (pair, threshold, radiusM) =>
   pair.score >= threshold && pair.distance !== null && pair.distance <= radiusM;
 
-// Precision and recall of "flag the pair" for each threshold.
 export const sweepThresholds = (pairs, radiusM, thresholds) =>
   thresholds.map((threshold) => {
     let tp = 0;
@@ -68,9 +57,6 @@ export const sweepThresholds = (pairs, radiusM, thresholds) =>
     return { threshold, tp, fp, fn, precision, recall, f1 };
   });
 
-// dialog: the lowest threshold whose precision reaches minPrecision (few false
-// alarms). hint: the highest threshold whose recall reaches minRecall (rarely
-// misses a real duplicate). Either may be null when the goal is unreachable.
 export const pickThresholds = (
   rows,
   { minPrecision = 0.95, minRecall = 0.9 } = {},
@@ -85,8 +71,6 @@ export const pickThresholds = (
 export const bestF1 = (rows) =>
   rows.reduce((best, row) => (row.f1 > (best?.f1 ?? -1) ? row : best), null);
 
-// Counts that show how hard the data is: negative pairs close enough to be
-// flagged at all, and mean scores of positives and of such negatives.
 export const describePairs = (pairs, radiusM) => {
   const mean = (values) =>
     values.length === 0

@@ -2,9 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { suggestReports } from "../services/supportApi";
 import { useDebouncedValue } from "./useDebouncedValue";
 
-// Every request may cost a paid embedding call on the server, so requests are
-// rare: after a pause in typing, from 20 characters, and only when the text
-// grew or shrank by 10+ characters since the last request (or the point moved).
 export const PAUSE_MS = 900;
 export const MIN_TEXT_LENGTH = 20;
 export const MIN_TEXT_CHANGE = 10;
@@ -16,10 +13,6 @@ const makeKey = (text, point) => `${text}|${point?.lat}|${point?.lng}`;
 
 const samePoint = (a, b) => a?.lat === b?.lat && a?.lng === b?.lng;
 
-// Live hints ("similar reports nearby") for the report form.
-// `check()` returns the hints for the current inputs: the last result when the
-// inputs did not change (no new request), otherwise a fresh request. It never
-// throws: a failed request means no hints.
 export const useSimilarReports = ({ title, description, coordinates }) => {
   const text = buildText(title, description);
   const debouncedText = useDebouncedValue(text, PAUSE_MS);
@@ -30,9 +23,7 @@ export const useSimilarReports = ({ title, description, coordinates }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [supportedIds, setSupportedIds] = useState(() => new Set());
 
-  // Last finished request: { key, text, point, items }.
   const lastRef = useRef(null);
-  // Request in flight: { key, promise }.
   const pendingRef = useRef(null);
   const abortRef = useRef(null);
   const requestIdRef = useRef(0);
@@ -55,7 +46,6 @@ export const useSimilarReports = ({ title, description, coordinates }) => {
     )
       .then((data) => {
         const found = data.items ?? [];
-        // A newer request has started: this answer is outdated.
         if (requestId !== requestIdRef.current) return [];
         lastRef.current = { key, text, point, items: found };
         setItems(found);
@@ -73,7 +63,6 @@ export const useSimilarReports = ({ title, description, coordinates }) => {
     return promise;
   }, []);
 
-  // Automatic hints while typing.
   useEffect(() => {
     const point = lat === undefined ? null : { lat, lng };
 
