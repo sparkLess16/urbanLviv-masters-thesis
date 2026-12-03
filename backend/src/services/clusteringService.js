@@ -58,7 +58,11 @@ export const serviceFields = (cluster) =>
 
 // Rebuilds a cluster from its current members; removes it when none are left.
 export const recomputeCluster = async (clusterId) => {
-  const cluster = await ReportCluster.findById(clusterId).select("report_ids");
+  // type_id and the manual flag are needed to resolve the responsible service;
+  // without them every recompute reset it to the fallback.
+  const cluster = await ReportCluster.findById(clusterId).select(
+    "report_ids type_id responsible_service_manual",
+  );
   if (!cluster) return null;
 
   const members = (await loadMembers(cluster.report_ids)).filter(

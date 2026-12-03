@@ -71,7 +71,10 @@ test("pickCluster lets a judge verdict replace the tau test", () => {
   const other = { point: at(0), embedding: [0, 1] };
   assert.equal(pickCluster(other, [cluster]), null);
   assert.equal(
-    pickCluster(other, [cluster], { judge: () => true })?.cluster,
+    // The judge only runs in the grey zone; the text floor is lifted here to
+    // test the verdict alone.
+    pickCluster(other, [cluster], { judge: () => true, minSemantic: undefined })
+      ?.cluster,
     cluster,
   );
 
@@ -81,4 +84,18 @@ test("pickCluster lets a judge verdict replace the tau test", () => {
     pickCluster(same, [cluster], { judge: () => null })?.cluster,
     cluster,
   );
+});
+
+test("pickCluster does not let closeness make up for a different text", () => {
+  const cluster = clusterAt(0, [1, 0]);
+  // Same point, cosine 0.8: the formula gives 0.7 * 0.8 + 0.3 = 0.86 >= tau.
+  const different = { point: at(0), embedding: [0.8, 0.6] };
+  assert.equal(pickCluster(different, [cluster]), null);
+  assert.equal(
+    pickCluster(different, [cluster], { minSemantic: undefined })?.cluster,
+    cluster,
+  );
+  // Cosine 0.9 is above the floor and joins as before.
+  const similar = { point: at(0), embedding: [0.9, Math.sqrt(1 - 0.81)] };
+  assert.equal(pickCluster(similar, [cluster])?.cluster, cluster);
 });

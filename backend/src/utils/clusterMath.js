@@ -6,7 +6,17 @@ import {
 } from "./geoMath.js";
 
 // Starting values; tau is tuned on the evaluation set (npm run eval:clustering).
-export const CLUSTER_DEFAULTS = { alpha: 0.7, radiusM: 500, tau: 0.8 };
+// minSemantic: a report joins a cluster only when its text is at least this
+// similar to the closest member. Below it closeness cannot make up for a
+// different problem (a burned bin next to dumped rubble scored 0.829 and was
+// merged by the formula). Equal to the lower edge of the judge's grey zone.
+// On the labelled set it costs ARI 0.880 -> 0.868 (whole set, no judge).
+export const CLUSTER_DEFAULTS = {
+  alpha: 0.7,
+  radiusM: 500,
+  tau: 0.8,
+  minSemantic: 0.83,
+};
 
 // A cluster stays open to new reports while at least one member is unresolved.
 const ACTIVE_STATUSES = ["new", "in_progress"];
@@ -59,6 +69,17 @@ export const scoreAgainstCluster = (
   return combineScores(semantic, spatialScore(distance, radiusM), alpha);
 };
 
+// Text similarity of a report to the closest member of a cluster (0 when no
+// member has a vector).
+export const closestCosine = (member, cluster) =>
+  cluster.members.reduce(
+    (best, other) =>
+      other.embedding
+        ? Math.max(best, dotProduct(member.embedding, other.embedding))
+        : best,
+    0,
+  );
+
 // True when every member lies within radiusM of the centroid. Joining is
 // refused when the moved centroid would break this, so the invariant holds.
 export const fitsRadius = (members, centroidPoint, radiusM) =>
@@ -76,10 +97,18 @@ export const fitsRadius = (members, centroidPoint, radiusM) =>
 // borderline case; that verdict then replaces the tau test for that cluster.
 // Returns { cluster, members, centroid } for the best qualifying cluster.
 export const pickCluster = (member, clusters, params = CLUSTER_DEFAULTS) => {
-  const { alpha, radiusM, tau, judge } = { ...CLUSTER_DEFAULTS, ...params };
+  const { alpha, radiusM, tau, judge, minSemantic } = {
+    ...CLUSTER_DEFAULTS,
+    ...params,
+  };
 
   const ranked = clusters
     .filter((cluster) => distanceMeters(member.point, cluster.point) <= radiusM)
+    .filter(
+      (cluster) =>
+        minSemantic === undefined ||
+        closestCosine(member, cluster) >= minSemantic,
+    )
     .map((cluster) => ({
       cluster,
       score: scoreAgainstCluster(member, cluster, { alpha, radiusM }),

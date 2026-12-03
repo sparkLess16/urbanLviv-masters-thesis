@@ -86,9 +86,10 @@ export const updateReportStatus = async (req, res) => {
       is_read: false,
     });
 
-    // People who support the report hear about a real change of status too.
+    // People who support the report hear about a real change of status too,
+    // including an administrator who supports it and made the change.
     if (previousStatus !== status_id) {
-      await notifySupporters(report, status_id, req.user._id);
+      await notifySupporters(report, status_id);
     }
 
     if (
